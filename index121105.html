@@ -580,7 +580,10 @@ sans-serif;
 .dry-dot{background:#3b82f6 !important;}
 .dry-meta{display:flex;align-items:baseline;gap:10px;margin-bottom:5px;}
 
-.rain-panel{border-left:7px solid #22c55e;padding-left:14px;}
+.rain-panel{
+  border-left:7px solid #22c55e;
+  padding-left:14px;
+}
 
 @media screen and (max-width:1400px){
   .info-rotation-card{min-height:112px;padding:13px 16px;}
@@ -685,14 +688,16 @@ sans-serif;
       <div class="info-sub" id="drySub">東京都心の気象データから確認しています</div>
     </div>
 
-    <!-- 雨雲情報パネル（上下の高さバランスを合わせるためのメタ行を追加） -->
+    <!-- 雨雲情報パネル（高さのバランスを合わせるためのメタ行を追加） -->
     <div class="info-panel rain-panel" id="rainPanel" data-index="1">
       <div class="info-header">
         <div class="info-icon">☔</div>
         <div class="info-title">雨雲情報</div>
         <div class="info-area">東京都心</div>
       </div>
-      <div style="height:30px;margin-bottom:5px;"></div>
+      <div class="heat-meta" style="visibility:hidden; pointer-events:none;">
+        <span style="font-size:15px;">--</span>
+      </div>
       <div class="info-main" id="rainMain">降水予測を取得しています</div>
       <div class="info-sub" id="rainSub">取得中</div>
     </div>
