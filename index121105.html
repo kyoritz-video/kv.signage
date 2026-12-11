@@ -897,23 +897,16 @@ function updateClock(){
 setInterval(updateClock,1000);
 updateClock();
 
-function getWeatherText(code){
-  const map = {
-    0:"☀ 快晴", 1:" 晴れ", 2:"⛅ 晴れ時々曇り", 3:"☁ 曇り",
-    45:" 霧", 48:" 濃霧", 51:" 小雨", 61:" 雨", 63:" 強い雨",
-    71:"❄ 雪", 80:" にわか雨", 95:"⛈ 雷雨"
-  };
-  return map[code] || "天候不明";
-}
-
 function getWeatherIcon(code){
-  if(code == 0) return "☀";
-  if(code <= 2) return "";
-  if(code == 3) return "☁";
-  if(code >= 51 && code <= 67) return "";
-  if(code >= 71 && code <= 77) return "❄";
-  if(code >= 80) return "";
-  return "？";
+  const c = Number(code);
+  if(c === 0) return "☀"; // 快晴
+  if(c === 1 || c === 2) return "🌤"; // 晴れ / 晴れ時々曇り
+  if(c === 3) return "☁"; // 曇り
+  if(c === 45 || c === 48) return "🌫"; // 霧
+  if((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return "🌧"; // 雨
+  if(c >= 71 && c <= 77) return "❄"; // 雪
+  if(c >= 95) return "⛈"; // 雷雨
+  return "☁";
 }
 
 async function loadWeather(){
