@@ -590,6 +590,13 @@ sans-serif;
   border-left:7px solid #22c55e;
   padding-left:14px;
 }
+.rain-meta{
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  margin:2px 0;
+  visibility:hidden;
+}
 
 @media screen and (max-width:1400px){
   .info-rotation-card{min-height:140px;height:140px;padding:13px 16px;}
@@ -702,13 +709,16 @@ sans-serif;
       </div>
     </div>
 
-    <!-- 雨雲情報パネル -->
+    <!-- 雨雲情報パネル（他のパネルと高さを完全に揃えるプレースホルダー行を追加） -->
     <div class="info-panel rain-panel" id="rainPanel" data-index="1">
       <div>
         <div class="info-header">
           <div class="info-icon">☔</div>
           <div class="info-title">雨雲情報</div>
           <div class="info-area">東京都心</div>
+        </div>
+        <div class="rain-meta">
+          <span style="font-size:15px;">--</span>
         </div>
       </div>
       <div>
