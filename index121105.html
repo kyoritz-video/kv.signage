@@ -590,12 +590,15 @@ sans-serif;
   border-left:7px solid #22c55e;
   padding-left:14px;
 }
+.rain-badge{
+  margin-left:auto;padding:4px 11px;border-radius:999px;background:#16a34a;color:#fff;
+  font-size:15px;font-weight:800;letter-spacing:.06em;
+}
 .rain-meta{
   display:flex;
   align-items:baseline;
   gap:10px;
   margin:2px 0;
-  visibility:hidden;
 }
 
 @media screen and (max-width:1400px){
@@ -603,7 +606,7 @@ sans-serif;
   .info-icon{font-size:25px;}
   .info-title{font-size:21px;}
   .info-area{font-size:13px;}
-  .heat-badge,.dry-badge{font-size:13px;padding:3px 9px;}
+  .heat-badge,.dry-badge,.rain-badge{font-size:13px;padding:3px 9px;}
   .info-main{font-size:20px;}
   .info-sub{font-size:14px;}
 }
@@ -709,16 +712,19 @@ sans-serif;
       </div>
     </div>
 
-    <!-- 雨雲情報パネル（他のパネルと高さを完全に揃えるプレースホルダー行を追加） -->
+    <!-- 雨雲情報パネル（他のパネルと構造を完全に一致させたメタ行を追加） -->
     <div class="info-panel rain-panel" id="rainPanel" data-index="1">
       <div>
         <div class="info-header">
           <div class="info-icon">☔</div>
           <div class="info-title">雨雲情報</div>
           <div class="info-area">東京都心</div>
+          <div class="rain-badge" id="rainBadge">監視中</div>
         </div>
         <div class="rain-meta">
-          <span style="font-size:15px;">--</span>
+          <span style="font-size:15px;color:#86efac;font-weight:700;">直近状況</span>
+          <span style="font-size:20px;line-height:1;color:#bbf7d0;font-weight:900;" id="rainMetaValue">降水なし</span>
+          <span style="margin-left:auto;font-size:14px;color:#86efac;" id="rainUpdated">取得中</span>
         </div>
       </div>
       <div>
@@ -849,11 +855,29 @@ function applyRainDisplay(times,precipitation,acquiredTime){
   const now=Date.now();
   const items=times.map((t,i)=>({time:new Date(t),mm:Number(precipitation[i])||0})).filter(x=>x.time.getTime()>=now-15*60*1000);
   const nextRain=items.find(x=>x.mm>=0.1),maxRain=items.slice(0,8).reduce((m,x)=>Math.max(m,x.mm),0),main=document.getElementById("rainMain"),sub=document.getElementById("rainSub"),panel=document.getElementById("rainPanel");
+  const badge=document.getElementById("rainBadge"),metaVal=document.getElementById("rainMetaValue"),updated=document.getElementById("rainUpdated");
+
+  updated.textContent="取得 "+formatHm(acquiredTime);
+
   if(nextRain){
     const minutes=Math.max(0,Math.round((nextRain.time.getTime()-now)/60000));
-    panel.style.borderLeftColor="#38bdf8";main.style.color="#7dd3fc";main.textContent=minutes<=15?"まもなく雨が降る見込みです":"約"+minutes+"分後に雨の見込みです";sub.textContent="今後2時間の最大降水量 "+maxRain.toFixed(1)+"mm / 15分　取得 "+formatHm(acquiredTime);
+    panel.style.borderLeftColor="#38bdf8";
+    badge.textContent="雨雲接近";
+    badge.style.background="#0284c7";
+    metaVal.textContent="約"+minutes+"分後";
+    metaVal.style.color="#7dd3fc";
+    main.style.color="#7dd3fc";
+    main.textContent=minutes<=15?"まもなく雨が降る見込みです":"約"+minutes+"分後に雨の見込みです";
+    sub.textContent="今後2時間の最大降水量 "+maxRain.toFixed(1)+"mm / 15分";
   }else{
-    panel.style.borderLeftColor="#22c55e";main.style.color="#86efac";main.textContent="現在、雨雲の接近情報はありません";sub.textContent="今後2時間の降水予測　取得 "+formatHm(acquiredTime);
+    panel.style.borderLeftColor="#22c55e";
+    badge.textContent="降水なし";
+    badge.style.background="#16a34a";
+    metaVal.textContent="安定";
+    metaVal.style.color="#86efac";
+    main.style.color="#86efac";
+    main.textContent="現在、雨雲の接近情報はありません";
+    sub.textContent="今後2時間の降水予測はありません";
   }
 }
 
