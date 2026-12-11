@@ -534,7 +534,6 @@ sans-serif;
   transform:translateY(8px);
   transition:opacity .6s ease, transform .6s ease;
   flex:1;
-  display:flex;
   flex-direction:column;
   justify-content:space-between;
 }
@@ -570,7 +569,6 @@ sans-serif;
   margin-left:auto;padding:4px 11px;border-radius:999px;background:#a21caf;color:#fff;
   font-size:15px;font-weight:800;letter-spacing:.06em;
 }
-.heat-dot{background:#c026d3 !important;}
 .heat-meta{display:flex;align-items:baseline;gap:10px;margin:2px 0;}
 
 /* 乾燥スタイル */
@@ -585,7 +583,6 @@ sans-serif;
   margin-left:auto;padding:4px 11px;border-radius:999px;background:#2563eb;color:#fff;
   font-size:15px;font-weight:800;letter-spacing:.06em;
 }
-.dry-dot{background:#3b82f6 !important;}
 .dry-meta{display:flex;align-items:baseline;gap:10px;margin:2px 0;}
 
 /* 雨雲スタイル */
@@ -763,9 +760,8 @@ const API_URL =
 
 let currentInfoPanel = 0;
 function rotateInfoPanel(){
-  const panels=document.querySelectorAll(".info-panel");
   const dots=document.querySelectorAll(".info-dot");
-  const activePanels = Array.from(panels).filter(p => {
+  const activePanels = Array.from(document.querySelectorAll(".info-panel")).filter(p => {
     if(isSummerSeason()){
       return p.id === "heatPanel" || p.id === "rainPanel";
     }else{
@@ -774,7 +770,7 @@ function rotateInfoPanel(){
   });
   if(!activePanels.length) return;
   
-  panels.forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".info-panel").forEach(p => p.classList.remove("active"));
   activePanels[currentInfoPanel].classList.add("active");
 
   dots.forEach((dot,index)=>dot.classList.toggle("active",index===currentInfoPanel));
@@ -787,7 +783,7 @@ function formatHm(dateValue){
 }
 
 function isSummerSeason(){
-  const month = new Date().getMonth() + 1;
+  const month = new Date().getMonth() + 1; // 1〜12
   return month >= 6 && month <= 9;
 }
 
