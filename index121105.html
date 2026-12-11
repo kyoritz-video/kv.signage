@@ -334,11 +334,6 @@ sans-serif;
   padding:8px 2px;
 }
 
-#weather{
-  text-align:center;
-  margin-top:0;
-}
-
 .notice{
   position:fixed;
   bottom:0;
@@ -518,11 +513,11 @@ sans-serif;
 }
 
 
-/* 業務情報切替カード：季節情報／雨雲情報（高さ・構造を完全統一） */
+/* 3ステップローテーションカード共通スタイル */
 .info-rotation-card{
-  min-height:160px;
-  height:160px;
-  padding:16px 20px;
+  min-height:190px;
+  height:190px;
+  padding:20px 25px;
   overflow:hidden;
   display:flex;
   flex-direction:column;
@@ -548,14 +543,19 @@ sans-serif;
   gap:10px;
   margin-bottom:0;
 }
-.info-icon{font-size:30px;line-height:1;}
-.info-title{font-size:25px;font-weight:700;}
-.info-main{font-size:23px;font-weight:700;line-height:1.25;margin:4px 0;}
-.info-sub{font-size:16px;color:#9ca3af;line-height:1.35;}
+.info-icon{font-size:28px;line-height:1;}
+.info-title{font-size:24px;font-weight:700;}
+.info-main{font-size:21px;font-weight:700;line-height:1.25;margin:4px 0;}
+.info-sub{font-size:15px;color:#9ca3af;line-height:1.35;}
 .info-area{margin-left:auto;font-size:15px;color:#9ca3af;white-space:nowrap;}
 .info-dots{display:flex;justify-content:center;gap:8px;margin-top:6px;}
 .info-dot{width:9px;height:9px;border-radius:50%;background:#4b5563;}
 .info-dot.active{background:#60a5fa;}
+
+#weather{
+  text-align:center;
+  margin-top:0;
+}
 
 /* 熱中症スタイル */
 .heat-alert{
@@ -567,7 +567,7 @@ sans-serif;
 .heat-alert .info-sub{color:#f5d0fe;font-weight:600;}
 .heat-badge{
   margin-left:auto;padding:4px 11px;border-radius:999px;background:#a21caf;color:#fff;
-  font-size:15px;font-weight:800;letter-spacing:.06em;
+  font-size:14px;font-weight:800;letter-spacing:.06em;
 }
 .heat-meta{display:flex;align-items:baseline;gap:10px;margin:2px 0;}
 
@@ -581,32 +581,24 @@ sans-serif;
 .dry-alert .info-sub{color:#bfdbfe;font-weight:600;}
 .dry-badge{
   margin-left:auto;padding:4px 11px;border-radius:999px;background:#2563eb;color:#fff;
-  font-size:15px;font-weight:800;letter-spacing:.06em;
+  font-size:14px;font-weight:800;letter-spacing:.06em;
 }
 .dry-meta{display:flex;align-items:baseline;gap:10px;margin:2px 0;}
 
-/* 雨雲スタイル（熱中症・乾燥と完全に同じ構造・クラス構成に統一） */
-.rain-alert{
+/* 雨雲スタイル */
+.rain-panel{
   border-left:7px solid #22c55e;
   padding-left:14px;
-  background:linear-gradient(90deg,rgba(34,197,94,.16),rgba(34,197,94,0) 58%);
 }
-.rain-alert .info-icon,.rain-alert .info-title,.rain-alert .info-main{color:#86efac;}
-.rain-alert .info-sub{color:#bbf7d0;font-weight:600;}
-.rain-badge{
-  margin-left:auto;padding:4px 11px;border-radius:999px;background:#16a34a;color:#fff;
-  font-size:15px;font-weight:800;letter-spacing:.06em;
-}
-.rain-meta{display:flex;align-items:baseline;gap:10px;margin:2px 0;}
 
 @media screen and (max-width:1400px){
-  .info-rotation-card{min-height:140px;height:140px;padding:13px 16px;}
-  .info-icon{font-size:25px;}
-  .info-title{font-size:21px;}
-  .info-area{font-size:13px;}
-  .heat-badge,.dry-badge,.rain-badge{font-size:13px;padding:3px 9px;}
-  .info-main{font-size:20px;}
-  .info-sub{font-size:14px;}
+  .info-rotation-card{min-height:165px;height:165px;padding:14px 16px;}
+  .info-icon{font-size:22px;}
+  .info-title{font-size:20px;}
+  .info-area{font-size:12px;}
+  .heat-badge,.dry-badge{font-size:12px;padding:3px 8px;}
+  .info-main{font-size:18px;}
+  .info-sub{font-size:13px;}
 }
 
 </style>
@@ -657,17 +649,18 @@ sans-serif;
 
 <div class="right">
 
-  <div class="card" id="weatherCard">
-    <div id="weather">
-      読み込み中...
-    </div>
-  </div>
-
-
-
+  <!-- 3ステップローテーションカード（天気 ➔ 熱中症/乾燥 ➔ 雨雲情報） -->
   <div class="card info-rotation-card">
-    <!-- 季節連動パネル（夏期：熱中症情報） -->
-    <div class="info-panel heat-alert" id="heatPanel" data-index="0">
+
+    <!-- パネル1：週間天気予報 -->
+    <div class="info-panel active" id="weatherPanel" data-index="0">
+      <div id="weather">
+        読み込み中...
+      </div>
+    </div>
+
+    <!-- パネル2-A：熱中症情報（6〜9月） -->
+    <div class="info-panel heat-alert" id="heatPanel" data-index="1">
       <div>
         <div class="info-header">
           <div class="info-icon">☀</div>
@@ -676,10 +669,10 @@ sans-serif;
           <div class="heat-badge" id="heatBadge">取得中</div>
         </div>
         <div class="heat-meta">
-          <span style="font-size:15px;color:#d8b4fe;font-weight:700;">暑さ指数</span>
-          <span style="font-size:30px;line-height:1;color:#f0abfc;font-weight:900;" id="heatIndexValue">--.-</span>
-          <span style="font-size:15px;color:#d8b4fe;font-weight:700;">WBGT</span>
-          <span style="margin-left:auto;font-size:14px;color:#c4b5fd;" id="heatUpdated">取得中</span>
+          <span style="font-size:14px;color:#d8b4fe;font-weight:700;">暑さ指数</span>
+          <span style="font-size:26px;line-height:1;color:#f0abfc;font-weight:900;" id="heatIndexValue">--.-</span>
+          <span style="font-size:14px;color:#d8b4fe;font-weight:700;">WBGT</span>
+          <span style="margin-left:auto;font-size:13px;color:#c4b5fd;" id="heatUpdated">取得中</span>
         </div>
       </div>
       <div>
@@ -688,8 +681,8 @@ sans-serif;
       </div>
     </div>
 
-    <!-- 季節連動パネル（冬期：乾燥注意報） -->
-    <div class="info-panel dry-alert" id="dryPanel" data-index="0">
+    <!-- パネル2-B：乾燥注意報（10〜5月） -->
+    <div class="info-panel dry-alert" id="dryPanel" data-index="1">
       <div>
         <div class="info-header">
           <div class="info-icon">💧</div>
@@ -698,10 +691,10 @@ sans-serif;
           <div class="dry-badge" id="dryBadge">取得中</div>
         </div>
         <div class="dry-meta">
-          <span style="font-size:15px;color:#93c5fd;font-weight:700;">湿度</span>
-          <span style="font-size:30px;line-height:1;color:#bfdbfe;font-weight:900;" id="dryIndexValue">--</span>
-          <span style="font-size:15px;color:#93c5fd;font-weight:700;">%</span>
-          <span style="margin-left:auto;font-size:14px;color:#93c5fd;" id="dryUpdated">取得中</span>
+          <span style="font-size:14px;color:#93c5fd;font-weight:700;">湿度</span>
+          <span style="font-size:26px;line-height:1;color:#bfdbfe;font-weight:900;" id="dryIndexValue">--</span>
+          <span style="font-size:14px;color:#93c5fd;font-weight:700;">%</span>
+          <span style="margin-left:auto;font-size:13px;color:#93c5fd;" id="dryUpdated">取得中</span>
         </div>
       </div>
       <div>
@@ -710,21 +703,12 @@ sans-serif;
       </div>
     </div>
 
-    <!-- 雨雲情報パネル（熱中症・乾燥と全く同じメタ情報行・バッジ構造を完全再現） -->
-    <div class="info-panel rain-alert" id="rainPanel" data-index="1">
-      <div>
-        <div class="info-header">
-          <div class="info-icon">☔</div>
-          <div class="info-title">雨雲情報</div>
-          <div class="info-area">東京都心</div>
-          <div class="rain-badge" id="rainBadge">監視中</div>
-        </div>
-        <div class="rain-meta">
-          <span style="font-size:15px;color:#86efac;font-weight:700;">直近状況</span>
-          <span style="font-size:30px;line-height:1;color:#bbf7d0;font-weight:900;" id="rainMetaValue">--</span>
-          <span style="font-size:15px;color:#86efac;font-weight:700;">予測</span>
-          <span style="margin-left:auto;font-size:14px;color:#86efac;" id="rainUpdated">取得中</span>
-        </div>
+    <!-- パネル3：雨雲情報 -->
+    <div class="info-panel rain-panel" id="rainPanel" data-index="2">
+      <div class="info-header">
+        <div class="info-icon">☔</div>
+        <div class="info-title">雨雲情報</div>
+        <div class="info-area">東京都心</div>
       </div>
       <div>
         <div class="info-main" id="rainMain">降水予測を取得しています</div>
@@ -733,8 +717,9 @@ sans-serif;
     </div>
 
     <div class="info-dots">
-      <span class="info-dot active" id="seasonalDot"></span>
-      <span class="info-dot"></span>
+      <span class="info-dot active" data-dot="0"></span>
+      <span class="info-dot" data-dot="1"></span>
+      <span class="info-dot" data-dot="2"></span>
     </div>
   </div>
 
@@ -775,21 +760,26 @@ const API_URL =
 
 let currentInfoPanel = 0;
 function rotateInfoPanel(){
-  const dots=document.querySelectorAll(".info-dot");
-  const activePanels = Array.from(document.querySelectorAll(".info-panel")).filter(p => {
-    if(isSummerSeason()){
-      return p.id === "heatPanel" || p.id === "rainPanel";
-    }else{
-      return p.id === "dryPanel" || p.id === "rainPanel";
-    }
-  });
-  if(!activePanels.length) return;
-  
-  document.querySelectorAll(".info-panel").forEach(p => p.classList.remove("active"));
-  activePanels[currentInfoPanel].classList.add("active");
+  const dots = document.querySelectorAll(".info-dot");
+  const weatherPanel = document.getElementById("weatherPanel");
+  const rainPanel = document.getElementById("rainPanel");
+  const summer = isSummerSeason();
+  const seasonalPanel = document.getElementById(summer ? "heatPanel" : "dryPanel");
+  const hiddenSeasonal = document.getElementById(summer ? "dryPanel" : "heatPanel");
 
-  dots.forEach((dot,index)=>dot.classList.toggle("active",index===currentInfoPanel));
-  currentInfoPanel=(currentInfoPanel+1)%activePanels.length;
+  hiddenSeasonal.classList.remove("active");
+
+  const panels = [weatherPanel, seasonalPanel, rainPanel];
+
+  panels.forEach((panel, index) => {
+    panel.classList.toggle("active", index === currentInfoPanel);
+  });
+
+  dots.forEach((dot, index) => {
+    dot.classList.toggle("active", index === currentInfoPanel);
+  });
+
+  currentInfoPanel = (currentInfoPanel + 1) % panels.length;
 }
 
 function formatHm(dateValue){
@@ -854,39 +844,24 @@ function applyRainDisplay(times,precipitation,acquiredTime){
   const now=Date.now();
   const items=times.map((t,i)=>({time:new Date(t),mm:Number(precipitation[i])||0})).filter(x=>x.time.getTime()>=now-15*60*1000);
   const nextRain=items.find(x=>x.mm>=0.1),maxRain=items.slice(0,8).reduce((m,x)=>Math.max(m,x.mm),0),main=document.getElementById("rainMain"),sub=document.getElementById("rainSub"),panel=document.getElementById("rainPanel");
-  const badge=document.getElementById("rainBadge"),metaVal=document.getElementById("rainMetaValue"),updated=document.getElementById("rainUpdated");
-
-  updated.textContent="取得 "+formatHm(acquiredTime);
-
   if(nextRain){
     const minutes=Math.max(0,Math.round((nextRain.time.getTime()-now)/60000));
     panel.style.borderLeftColor="#38bdf8";
     panel.style.background="linear-gradient(90deg,rgba(56,189,248,.16),rgba(56,189,248,0) 58%)";
-    badge.textContent="雨雲接近";
-    badge.style.background="#0284c7";
-    metaVal.textContent="約"+minutes+"分";
-    metaVal.style.color="#7dd3fc";
     main.style.color="#7dd3fc";
     main.textContent=minutes<=15?"まもなく雨が降る見込みです":"約"+minutes+"分後に雨の見込みです";
-    sub.textContent="今後2時間の最大降水量 "+maxRain.toFixed(1)+"mm / 15分";
+    sub.textContent="今後2時間の最大降水量 "+maxRain.toFixed(1)+"mm / 15分　取得 "+formatHm(acquiredTime);
   }else{
     panel.style.borderLeftColor="#22c55e";
     panel.style.background="linear-gradient(90deg,rgba(34,197,94,.16),rgba(34,197,94,0) 58%)";
-    badge.textContent="降水なし";
-    badge.style.background="#16a34a";
-    metaVal.textContent="安定";
-    metaVal.style.color="#86efac";
     main.style.color="#86efac";
     main.textContent="現在、雨雲の接近情報はありません";
-    sub.textContent="今後2時間の降水予測はありません";
+    sub.textContent="今後2時間の降水予測　取得 "+formatHm(acquiredTime);
   }
 }
 
 async function loadOperationalWeather(){
   const summer = isSummerSeason();
-  document.getElementById("heatPanel").style.display = summer ? "flex" : "none";
-  document.getElementById("dryPanel").style.display = summer ? "none" : "flex";
-
   const url = summer
     ? "https://api.open-meteo.com/v1/forecast?latitude=35.6895&longitude=139.6917&current=temperature_2m,relative_humidity_2m,shortwave_radiation,wind_speed_10m&minutely_15=precipitation&forecast_minutely_15=8&timezone=Asia%2FTokyo"
     : "https://api.open-meteo.com/v1/forecast?latitude=35.6895&longitude=139.6917&current=relative_humidity_2m&minutely_15=precipitation&forecast_minutely_15=8&timezone=Asia%2FTokyo";
@@ -957,19 +932,19 @@ async function loadWeather(){
     else if(day === 6) dayColor = "#80aaff";
 
     weekWeather += `
-      <div style="display:inline-block;width:60px;text-align:center;vertical-align:top;margin:0 3px;">
-        <div style="font-size:18px;">${date.getMonth()+1}/${date.getDate()}</div>
-        <div style="font-size:16px;color:${dayColor};">(${weekNames[day]})</div>
-        <div style="font-size:36px;margin-top:4px;">${getWeatherIcon(data.daily.weather_code[i])}</div>
-        <div style="font-size:14px;margin-top:2px;color:#ff8a80;">${Math.round(data.daily.temperature_2m_max[i])}℃</div>
-        <div style="font-size:14px;color:#80caff;">${Math.round(data.daily.temperature_2m_min[i])}℃</div>
+      <div style="display:inline-block;width:52px;text-align:center;vertical-align:top;margin:0 2px;">
+        <div style="font-size:16px;">${date.getMonth()+1}/${date.getDate()}</div>
+        <div style="font-size:14px;color:${dayColor};">(${weekNames[day]})</div>
+        <div style="font-size:30px;margin-top:2px;">${getWeatherIcon(data.daily.weather_code[i])}</div>
+        <div style="font-size:13px;margin-top:2px;color:#ff8a80;">${Math.round(data.daily.temperature_2m_max[i])}℃</div>
+        <div style="font-size:13px;color:#80caff;">${Math.round(data.daily.temperature_2m_min[i])}℃</div>
       </div>
     `;
   }
 
   document.getElementById("weather").innerHTML = `
-    <div style="font-size:24px;font-weight:bold;color:#9ca3af;margin-bottom:15px;">週間天気予報</div>
-    <div style="display:flex;justify-content:center;gap:10px;">${weekWeather}</div>
+    <div style="font-size:20px;font-weight:bold;color:#9ca3af;margin-bottom:10px;">週間天気予報</div>
+    <div style="display:flex;justify-content:center;gap:6px;">${weekWeather}</div>
   `;
 }
 
