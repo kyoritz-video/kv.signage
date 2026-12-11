@@ -518,7 +518,7 @@ sans-serif;
 }
 
 
-/* 業務情報切替カード：季節情報／雨雲情報 */
+/* 業務情報切替カード：季節情報／雨雲情報（高さ・構造を完全統一） */
 .info-rotation-card{
   min-height:160px;
   height:160px;
@@ -585,21 +585,19 @@ sans-serif;
 }
 .dry-meta{display:flex;align-items:baseline;gap:10px;margin:2px 0;}
 
-/* 雨雲スタイル */
-.rain-panel{
+/* 雨雲スタイル（熱中症・乾燥と完全に同じ構造・クラス構成に統一） */
+.rain-alert{
   border-left:7px solid #22c55e;
   padding-left:14px;
+  background:linear-gradient(90deg,rgba(34,197,94,.16),rgba(34,197,94,0) 58%);
 }
+.rain-alert .info-icon,.rain-alert .info-title,.rain-alert .info-main{color:#86efac;}
+.rain-alert .info-sub{color:#bbf7d0;font-weight:600;}
 .rain-badge{
   margin-left:auto;padding:4px 11px;border-radius:999px;background:#16a34a;color:#fff;
   font-size:15px;font-weight:800;letter-spacing:.06em;
 }
-.rain-meta{
-  display:flex;
-  align-items:baseline;
-  gap:10px;
-  margin:2px 0;
-}
+.rain-meta{display:flex;align-items:baseline;gap:10px;margin:2px 0;}
 
 @media screen and (max-width:1400px){
   .info-rotation-card{min-height:140px;height:140px;padding:13px 16px;}
@@ -712,8 +710,8 @@ sans-serif;
       </div>
     </div>
 
-    <!-- 雨雲情報パネル（他のパネルと構造を完全に一致させたメタ行を追加） -->
-    <div class="info-panel rain-panel" id="rainPanel" data-index="1">
+    <!-- 雨雲情報パネル（熱中症・乾燥と全く同じメタ情報行・バッジ構造を完全再現） -->
+    <div class="info-panel rain-alert" id="rainPanel" data-index="1">
       <div>
         <div class="info-header">
           <div class="info-icon">☔</div>
@@ -723,7 +721,8 @@ sans-serif;
         </div>
         <div class="rain-meta">
           <span style="font-size:15px;color:#86efac;font-weight:700;">直近状況</span>
-          <span style="font-size:20px;line-height:1;color:#bbf7d0;font-weight:900;" id="rainMetaValue">降水なし</span>
+          <span style="font-size:30px;line-height:1;color:#bbf7d0;font-weight:900;" id="rainMetaValue">--</span>
+          <span style="font-size:15px;color:#86efac;font-weight:700;">予測</span>
           <span style="margin-left:auto;font-size:14px;color:#86efac;" id="rainUpdated">取得中</span>
         </div>
       </div>
@@ -862,15 +861,17 @@ function applyRainDisplay(times,precipitation,acquiredTime){
   if(nextRain){
     const minutes=Math.max(0,Math.round((nextRain.time.getTime()-now)/60000));
     panel.style.borderLeftColor="#38bdf8";
+    panel.style.background="linear-gradient(90deg,rgba(56,189,248,.16),rgba(56,189,248,0) 58%)";
     badge.textContent="雨雲接近";
     badge.style.background="#0284c7";
-    metaVal.textContent="約"+minutes+"分後";
+    metaVal.textContent="約"+minutes+"分";
     metaVal.style.color="#7dd3fc";
     main.style.color="#7dd3fc";
     main.textContent=minutes<=15?"まもなく雨が降る見込みです":"約"+minutes+"分後に雨の見込みです";
     sub.textContent="今後2時間の最大降水量 "+maxRain.toFixed(1)+"mm / 15分";
   }else{
     panel.style.borderLeftColor="#22c55e";
+    panel.style.background="linear-gradient(90deg,rgba(34,197,94,.16),rgba(34,197,94,0) 58%)";
     badge.textContent="降水なし";
     badge.style.background="#16a34a";
     metaVal.textContent="安定";
