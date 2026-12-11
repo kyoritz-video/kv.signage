@@ -277,21 +277,64 @@ sans-serif;
   position:relative;
 }
 
+/* 来客予定カードのタイトルを他のタイトルと統一感のあるフォント・サイズに調整 */
 .card-title{
-  font-size:36px;
+  font-size:26px;
+  font-weight:800;
+  color:#f3f4f6;
   margin-bottom:15px;
   border-bottom:1px solid #444;
   padding-bottom:10px;
 }
 
-.visitor-row{
-  font-size:28px;
-  margin-bottom:12px;
+.visitor-list{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
 }
 
-#weather{
+.visitor-card{
+  display:grid;
+  grid-template-columns:75px minmax(0,1fr);
+  align-items:center;
+  gap:9px;
+  padding:10px 12px;
+  background:#202734;
+  border-left:4px solid #16a3a3;
+  border-radius:7px;
+  min-height:50px;
+}
+
+.visitor-time{
+  font-size:20px;
+  font-weight:700;
+  color:#9fd6ff;
   text-align:center;
-  margin-top:0;
+  white-space:nowrap;
+}
+
+.visitor-info{
+  min-width:0;
+  line-height:1.35;
+}
+
+.visitor-guest{
+  font-size:20px;
+  font-weight:700;
+  overflow-wrap:anywhere;
+}
+
+.visitor-person{
+  font-size:15px;
+  color:#c3cbd5;
+  margin-top:3px;
+  overflow-wrap:anywhere;
+}
+
+.visitor-empty{
+  font-size:18px;
+  color:#9ca3af;
+  padding:8px 2px;
 }
 
 .notice{
@@ -437,11 +480,29 @@ sans-serif;
   overflow:hidden;
 }
   .card-title{
-    font-size:26px;
+    font-size:22px;
   }
 
-  .visitor-row{
-    font-size:20px;
+  .visitors-card{
+    padding:14px;
+  }
+
+  .visitor-card{
+    grid-template-columns:65px minmax(0,1fr);
+    gap:7px;
+    padding:7px 8px;
+  }
+
+  .visitor-time{
+    font-size:18px;
+  }
+
+  .visitor-guest{
+    font-size:18px;
+  }
+
+  .visitor-person{
+    font-size:14px;
   }
 
   .notice-title{
@@ -455,20 +516,28 @@ sans-serif;
 }
 
 
-/* 業務情報切替カード：熱中症情報／雨雲情報 */
+/* 3ステップローテーションカード共通スタイル（完全センタリング調整） */
 .info-rotation-card{
-  min-height:128px;
-  padding:16px 20px;
+  min-height:190px;
+  height:190px;
+  padding:20px 25px;
   overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
 }
 .info-panel{
   display:none;
   opacity:0;
   transform:translateY(8px);
   transition:opacity .6s ease, transform .6s ease;
+  flex:1;
+  flex-direction:column;
+  justify-content:center;
+  gap:14px;
 }
 .info-panel.active{
-  display:block;
+  display:flex;
   opacity:1;
   transform:translateY(0);
 }
@@ -476,16 +545,23 @@ sans-serif;
   display:flex;
   align-items:center;
   gap:10px;
-  margin-bottom:8px;
+  margin-bottom:0;
 }
-.info-icon{font-size:30px;line-height:1;}
-.info-title{font-size:25px;font-weight:700;}
-.info-main{font-size:23px;font-weight:700;margin-bottom:5px;line-height:1.25;}
-.info-sub{font-size:16px;color:#9ca3af;line-height:1.35;}
+.info-icon{font-size:28px;line-height:1;}
+.info-title{font-size:24px;font-weight:700;}
+.info-main{font-size:21px;font-weight:700;line-height:1.25;margin:2px 0;}
+.info-sub{font-size:15px;color:#9ca3af;line-height:1.35;}
 .info-area{margin-left:auto;font-size:15px;color:#9ca3af;white-space:nowrap;}
-.info-dots{display:flex;justify-content:center;gap:8px;margin-top:8px;}
+.info-dots{display:flex;justify-content:center;gap:8px;margin-top:4px;}
 .info-dot{width:9px;height:9px;border-radius:50%;background:#4b5563;}
 .info-dot.active{background:#60a5fa;}
+
+#weather{
+  text-align:center;
+  margin-top:0;
+}
+
+/* 熱中症スタイル */
 .heat-alert{
   border-left:7px solid #c026d3;
   padding-left:14px;
@@ -495,31 +571,38 @@ sans-serif;
 .heat-alert .info-sub{color:#f5d0fe;font-weight:600;}
 .heat-badge{
   margin-left:auto;padding:4px 11px;border-radius:999px;background:#a21caf;color:#fff;
-  font-size:15px;font-weight:800;letter-spacing:.06em;animation:heatPulse 1.8s ease-in-out infinite;
+  font-size:14px;font-weight:800;letter-spacing:.06em;
 }
-.heat-dot{background:#c026d3 !important;}
-@keyframes heatPulse{
-  0%,100%{opacity:1;box-shadow:0 0 0 rgba(192,38,211,0);}
-  50%{opacity:.72;box-shadow:0 0 16px rgba(192,38,211,.55);}
+.heat-meta{display:flex;align-items:baseline;gap:10px;margin:2px 0;}
+
+/* 乾燥スタイル */
+.dry-alert{
+  border-left:7px solid #3b82f6;
+  padding-left:14px;
+  background:linear-gradient(90deg,rgba(59,130,246,.16),rgba(59,130,246,0) 58%);
 }
-.heat-meta{display:flex;align-items:baseline;gap:10px;margin-bottom:5px;}
-.heat-index-label{font-size:15px;color:#d8b4fe;font-weight:700;}
-.heat-index-value{font-size:30px;line-height:1;color:#f0abfc;font-weight:900;font-variant-numeric:tabular-nums;}
-.heat-index-unit{font-size:15px;color:#d8b4fe;font-weight:700;}
-.heat-updated{margin-left:auto;font-size:14px;color:#c4b5fd;white-space:nowrap;font-variant-numeric:tabular-nums;}
-.rain-panel{border-left:7px solid #22c55e;padding-left:14px;}
+.dry-alert .info-icon,.dry-alert .info-title,.dry-alert .info-main{color:#93c5fd;}
+.dry-alert .info-sub{color:#bfdbfe;font-weight:600;}
+.dry-badge{
+  margin-left:auto;padding:4px 11px;border-radius:999px;background:#2563eb;color:#fff;
+  font-size:14px;font-weight:800;letter-spacing:.06em;
+}
+.dry-meta{display:flex;align-items:baseline;gap:10px;margin:2px 0;}
+
+/* 雨雲スタイル */
+.rain-panel{
+  border-left:7px solid #22c55e;
+  padding-left:14px;
+}
 
 @media screen and (max-width:1400px){
-  .info-rotation-card{min-height:112px;padding:13px 16px;}
-  .info-icon{font-size:25px;}
-  .info-title{font-size:21px;}
-  .info-area{font-size:13px;}
-  .heat-badge{font-size:13px;padding:3px 9px;}
-  .heat-index-label,.heat-index-unit{font-size:13px;}
-  .heat-index-value{font-size:25px;}
-  .heat-updated{font-size:12px;}
-  .info-main{font-size:20px;}
-  .info-sub{font-size:14px;}
+  .info-rotation-card{min-height:165px;height:165px;padding:14px 16px;}
+  .info-icon{font-size:22px;}
+  .info-title{font-size:20px;}
+  .info-area{font-size:12px;}
+  .heat-badge,.dry-badge{font-size:12px;padding:3px 8px;}
+  .info-main{font-size:18px;}
+  .info-sub{font-size:13px;}
 }
 
 </style>
@@ -570,55 +653,87 @@ sans-serif;
 
 <div class="right">
 
-  <div class="card" id="weatherCard">
-    <div id="weather">
-      読み込み中...
-    </div>
-  </div>
-
-
-
+  <!-- 3ステップローテーションカード（天気 ➔ 熱中症/乾燥 ➔ 雨雲情報） -->
   <div class="card info-rotation-card">
-    <div class="info-panel active heat-alert" id="heatPanel" data-index="0">
-      <div class="info-header">
-        <div class="info-icon">☀</div>
-        <div class="info-title">熱中症情報</div>
-        <div class="info-area">東京都心</div>
-        <div class="heat-badge" id="heatBadge">取得中</div>
+
+    <!-- パネル1：週間天気予報 -->
+    <div class="info-panel active" id="weatherPanel" data-index="0">
+      <div id="weather">
+        読み込み中...
       </div>
-      <div class="heat-meta">
-        <span class="heat-index-label">暑さ指数</span>
-        <span class="heat-index-value" id="heatIndexValue">--.-</span>
-        <span class="heat-index-unit">WBGT</span>
-        <span class="heat-updated" id="heatUpdated">取得中</span>
-      </div>
-      <div class="info-main" id="heatMain">暑さ指数を取得しています</div>
-      <div class="info-sub" id="heatSub">東京都心の気象データから推定しています</div>
     </div>
 
-    <div class="info-panel rain-panel" id="rainPanel" data-index="1">
+    <!-- パネル2-A：熱中症情報（6〜9月） -->
+    <div class="info-panel heat-alert" id="heatPanel" data-index="1">
+      <div>
+        <div class="info-header">
+          <div class="info-icon">☀</div>
+          <div class="info-title">熱中症情報</div>
+          <div class="info-area">東京都心</div>
+          <div class="heat-badge" id="heatBadge">取得中</div>
+        </div>
+        <div class="heat-meta">
+          <span style="font-size:14px;color:#d8b4fe;font-weight:700;">暑さ指数</span>
+          <span style="font-size:26px;line-height:1;color:#f0abfc;font-weight:900;" id="heatIndexValue">--.-</span>
+          <span style="font-size:14px;color:#d8b4fe;font-weight:700;">WBGT</span>
+          <span style="margin-left:auto;font-size:13px;color:#c4b5fd;" id="heatUpdated">取得中</span>
+        </div>
+      </div>
+      <div>
+        <div class="info-main" id="heatMain">暑さ指数を取得しています</div>
+        <div class="info-sub" id="heatSub">東京都心の気象データから推定しています</div>
+      </div>
+    </div>
+
+    <!-- パネル2-B：乾燥注意報（10〜5月） -->
+    <div class="info-panel dry-alert" id="dryPanel" data-index="1">
+      <div>
+        <div class="info-header">
+          <div class="info-icon">💧</div>
+          <div class="info-title">乾燥注意報</div>
+          <div class="info-area">東京都心</div>
+          <div class="dry-badge" id="dryBadge">取得中</div>
+        </div>
+        <div class="dry-meta">
+          <span style="font-size:14px;color:#93c5fd;font-weight:700;">湿度</span>
+          <span style="font-size:26px;line-height:1;color:#bfdbfe;font-weight:900;" id="dryIndexValue">--</span>
+          <span style="font-size:14px;color:#93c5fd;font-weight:700;">%</span>
+          <span style="margin-left:auto;font-size:13px;color:#93c5fd;" id="dryUpdated">取得中</span>
+        </div>
+      </div>
+      <div>
+        <div class="info-main" id="dryMain">湿度情報を取得しています</div>
+        <div class="info-sub" id="drySub">東京都心の気象データから確認しています</div>
+      </div>
+    </div>
+
+    <!-- パネル3：雨雲情報 -->
+    <div class="info-panel rain-panel" id="rainPanel" data-index="2">
       <div class="info-header">
         <div class="info-icon">☔</div>
         <div class="info-title">雨雲情報</div>
         <div class="info-area">東京都心</div>
       </div>
-      <div class="info-main" id="rainMain">降水予測を取得しています</div>
-      <div class="info-sub" id="rainSub">取得中</div>
+      <div>
+        <div class="info-main" id="rainMain">降水予測を取得しています</div>
+        <div class="info-sub" id="rainSub">取得中</div>
+      </div>
     </div>
 
     <div class="info-dots">
-      <span class="info-dot active heat-dot"></span>
-      <span class="info-dot"></span>
+      <span class="info-dot active" data-dot="0"></span>
+      <span class="info-dot" data-dot="1"></span>
+      <span class="info-dot" data-dot="2"></span>
     </div>
   </div>
 
-  <div class="card">
+  <div class="card visitors-card">
 
     <div class="card-title">
-      納品・引取
+      来客予定
     </div>
 
-    <div id="visitors">
+    <div id="visitors" class="visitor-list">
     </div>
 
   </div>
@@ -649,17 +764,38 @@ const API_URL =
 
 let currentInfoPanel = 0;
 function rotateInfoPanel(){
-  const panels=document.querySelectorAll(".info-panel");
-  const dots=document.querySelectorAll(".info-dot");
-  if(!panels.length) return;
-  panels.forEach((panel,index)=>panel.classList.toggle("active",index===currentInfoPanel));
-  dots.forEach((dot,index)=>dot.classList.toggle("active",index===currentInfoPanel));
-  currentInfoPanel=(currentInfoPanel+1)%panels.length;
+  const dots = document.querySelectorAll(".info-dot");
+  const weatherPanel = document.getElementById("weatherPanel");
+  const rainPanel = document.getElementById("rainPanel");
+  const summer = isSummerSeason();
+  const seasonalPanel = document.getElementById(summer ? "heatPanel" : "dryPanel");
+  const hiddenSeasonal = document.getElementById(summer ? "dryPanel" : "heatPanel");
+
+  hiddenSeasonal.classList.remove("active");
+
+  const panels = [weatherPanel, seasonalPanel, rainPanel];
+
+  panels.forEach((panel, index) => {
+    panel.classList.toggle("active", index === currentInfoPanel);
+  });
+
+  dots.forEach((dot, index) => {
+    dot.classList.toggle("active", index === currentInfoPanel);
+  });
+
+  currentInfoPanel = (currentInfoPanel + 1) % panels.length;
 }
+
 function formatHm(dateValue){
   const d=dateValue?new Date(dateValue):new Date();
   return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
 }
+
+function isSummerSeason(){
+  const month = new Date().getMonth() + 1; // 1〜12
+  return month >= 6 && month <= 9;
+}
+
 function estimateWbgt(tempC,humidity,solarWm2,windKmh){
   const solarKw=Math.max(0,Number(solarWm2)||0)/1000;
   const windMs=Math.max(0,Number(windKmh)||0)/3.6;
@@ -667,6 +803,7 @@ function estimateWbgt(tempC,humidity,solarWm2,windKmh){
   const wbgt=0.735*t+0.0374*rh+0.00292*t*rh+7.619*solarKw-4.557*solarKw*solarKw-0.0572*windMs-4.064;
   return Math.max(-10,Math.min(50,wbgt));
 }
+
 function getHeatLevel(wbgt){
   if(wbgt>=31)return{label:"危険",color:"#c026d3",soft:"#e879f9",pale:"#f5d0fe",background:"linear-gradient(90deg,rgba(192,38,211,.16),rgba(192,38,211,0) 58%)",main:"外出は炎天下を避けてください",sub:"水分・塩分を補給し、屋外作業は十分な休憩を確保してください"};
   if(wbgt>=28)return{label:"厳重警戒",color:"#ef4444",soft:"#f87171",pale:"#fecaca",background:"linear-gradient(90deg,rgba(239,68,68,.15),rgba(239,68,68,0) 58%)",main:"激しい運動や長時間の屋外作業は控えてください",sub:"こまめな水分・塩分補給と休憩を徹底してください"};
@@ -674,192 +811,139 @@ function getHeatLevel(wbgt){
   if(wbgt>=21)return{label:"注意",color:"#facc15",soft:"#fde047",pale:"#fef08a",background:"linear-gradient(90deg,rgba(250,204,21,.12),rgba(250,204,21,0) 58%)",main:"こまめな水分補給を心がけてください",sub:"長時間の作業では定期的に休憩してください"};
   return{label:"ほぼ安全",color:"#22c55e",soft:"#4ade80",pale:"#bbf7d0",background:"linear-gradient(90deg,rgba(34,197,94,.11),rgba(34,197,94,0) 58%)",main:"現在の暑さ指数は低い状態です",sub:"作業中も水分補給を忘れないようにしてください"};
 }
+
 function applyHeatDisplay(wbgt,acquiredTime){
-  const level=getHeatLevel(wbgt),panel=document.getElementById("heatPanel"),badge=document.getElementById("heatBadge"),value=document.getElementById("heatIndexValue"),updated=document.getElementById("heatUpdated"),main=document.getElementById("heatMain"),sub=document.getElementById("heatSub"),icon=panel.querySelector(".info-icon"),title=panel.querySelector(".info-title"),dot=document.querySelector(".heat-dot");
-  panel.style.borderLeftColor=level.color;panel.style.background=level.background;badge.textContent=level.label;badge.style.background=level.color;value.textContent=wbgt.toFixed(1);value.style.color=level.soft;updated.textContent="取得 "+formatHm(acquiredTime);main.textContent=level.main;sub.textContent=level.sub+"（推定値）";icon.style.color=level.soft;title.style.color=level.soft;main.style.color=level.soft;sub.style.color=level.pale;dot.style.background=level.color;
+  const level=getHeatLevel(wbgt),panel=document.getElementById("heatPanel"),badge=document.getElementById("heatBadge"),value=document.getElementById("heatIndexValue"),updated=document.getElementById("heatUpdated"),main=document.getElementById("heatMain"),sub=document.getElementById("heatSub");
+  panel.style.borderLeftColor=level.color;panel.style.background=level.background;badge.textContent=level.label;badge.style.background=level.color;value.textContent=wbgt.toFixed(1);value.style.color=level.soft;updated.textContent="取得 "+formatHm(acquiredTime);main.textContent=level.main;sub.textContent=level.sub+"（推定値）";
 }
+
+function getDryLevel(humidity){
+  const h = Number(humidity);
+  if(h <= 35) return {label:"乾燥注意", color:"#ef4444", soft:"#f87171", pale:"#fecaca", background:"linear-gradient(90deg,rgba(239,68,68,.15),rgba(239,68,68,0) 58%)", main:"空気が非常に乾燥しています", sub:"火の元に注意し、こまめな水分補給や保湿を心がけてください"};
+  if(h <= 50) return {label:"やや乾燥", color:"#fb923c", soft:"#fdba74", pale:"#fed7aa", background:"linear-gradient(90deg,rgba(251,146,60,.14),rgba(251,146,60,0) 58%)", main:"空気が乾燥しています", sub:"インフルエンザ等の感染症対策に換気や加湿を行ってください"};
+  return {label:"潤い十分", color:"#22c55e", soft:"#4ade80", pale:"#bbf7d0", background:"linear-gradient(90deg,rgba(34,197,94,.11),rgba(34,197,94,0) 58%)", main:"湿度は適度に保たれています", sub:"快適な湿度環境です"};
+}
+
+function applyDryDisplay(humidity,acquiredTime){
+  const level = getDryLevel(humidity);
+  const panel = document.getElementById("dryPanel");
+  const badge = document.getElementById("dryBadge");
+  const value = document.getElementById("dryIndexValue");
+  const updated = document.getElementById("dryUpdated");
+  const main = document.getElementById("dryMain");
+  const sub = document.getElementById("drySub");
+
+  panel.style.borderLeftColor = level.color;
+  panel.style.background = level.background;
+  badge.textContent = level.label;
+  badge.style.background = level.color;
+  value.textContent = humidity;
+  value.style.color = level.soft;
+  updated.textContent = "取得 " + formatHm(acquiredTime);
+  main.textContent = level.main;
+  sub.textContent = level.sub;
+}
+
 function applyRainDisplay(times,precipitation,acquiredTime){
   const now=Date.now();
   const items=times.map((t,i)=>({time:new Date(t),mm:Number(precipitation[i])||0})).filter(x=>x.time.getTime()>=now-15*60*1000);
   const nextRain=items.find(x=>x.mm>=0.1),maxRain=items.slice(0,8).reduce((m,x)=>Math.max(m,x.mm),0),main=document.getElementById("rainMain"),sub=document.getElementById("rainSub"),panel=document.getElementById("rainPanel");
   if(nextRain){
     const minutes=Math.max(0,Math.round((nextRain.time.getTime()-now)/60000));
-    panel.style.borderLeftColor="#38bdf8";main.style.color="#7dd3fc";main.textContent=minutes<=15?"まもなく雨が降る見込みです":"約"+minutes+"分後に雨の見込みです";sub.textContent="今後2時間の最大降水量 "+maxRain.toFixed(1)+"mm / 15分　取得 "+formatHm(acquiredTime);
+    panel.style.borderLeftColor="#38bdf8";
+    panel.style.background="linear-gradient(90deg,rgba(56,189,248,.16),rgba(56,189,248,0) 58%)";
+    main.style.color="#7dd3fc";
+    main.textContent=minutes<=15?"まもなく雨が降る見込みです":"約"+minutes+"分後に雨の見込みです";
+    sub.textContent="今後2時間の最大降水量 "+maxRain.toFixed(1)+"mm / 15分　取得 "+formatHm(acquiredTime);
   }else{
-    panel.style.borderLeftColor="#22c55e";main.style.color="#86efac";main.textContent="現在、雨雲の接近情報はありません";sub.textContent="今後2時間の降水予測　取得 "+formatHm(acquiredTime);
+    panel.style.borderLeftColor="#22c55e";
+    panel.style.background="linear-gradient(90deg,rgba(34,197,94,.16),rgba(34,197,94,0) 58%)";
+    main.style.color="#86efac";
+    main.textContent="現在、雨雲の接近情報はありません";
+    sub.textContent="今後2時間の降水予測　取得 "+formatHm(acquiredTime);
   }
 }
+
 async function loadOperationalWeather(){
-  const url="https://api.open-meteo.com/v1/forecast?latitude=35.6895&longitude=139.6917&current=temperature_2m,relative_humidity_2m,shortwave_radiation,wind_speed_10m&minutely_15=precipitation&forecast_minutely_15=8&timezone=Asia%2FTokyo";
+  const summer = isSummerSeason();
+  const url = summer
+    ? "https://api.open-meteo.com/v1/forecast?latitude=35.6895&longitude=139.6917&current=temperature_2m,relative_humidity_2m,shortwave_radiation,wind_speed_10m&minutely_15=precipitation&forecast_minutely_15=8&timezone=Asia%2FTokyo"
+    : "https://api.open-meteo.com/v1/forecast?latitude=35.6895&longitude=139.6917&current=relative_humidity_2m&minutely_15=precipitation&forecast_minutely_15=8&timezone=Asia%2FTokyo";
+
   try{
     const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("weather api error");
     const data=await res.json(),c=data.current;
-    const wbgt=estimateWbgt(c.temperature_2m,c.relative_humidity_2m,c.shortwave_radiation,c.wind_speed_10m);
-    applyHeatDisplay(wbgt,c.time);applyRainDisplay(data.minutely_15.time,data.minutely_15.precipitation,c.time);
+
+    if(summer){
+      const wbgt=estimateWbgt(c.temperature_2m,c.relative_humidity_2m,c.shortwave_radiation,c.wind_speed_10m);
+      applyHeatDisplay(wbgt,c.time);
+    }else{
+      applyDryDisplay(c.relative_humidity_2m,c.time);
+    }
+    applyRainDisplay(data.minutely_15.time,data.minutely_15.precipitation,c.time);
   }catch(error){
-    document.getElementById("heatBadge").textContent="取得エラー";document.getElementById("heatMain").textContent="暑さ指数を取得できませんでした";document.getElementById("heatSub").textContent="通信状態を確認してください";document.getElementById("rainMain").textContent="雨雲情報を取得できませんでした";document.getElementById("rainSub").textContent="通信状態を確認してください";console.error(error);
+    console.error(error);
   }
 }
 
-
 function updateClock(){
-
   const now = new Date();
-
   const week = ["日","月","火","水","木","金","土"];
-
   document.getElementById("clock").innerHTML =
     now.getFullYear() + "年" +
     (now.getMonth()+1) + "月" +
     now.getDate() + "日(" +
     week[now.getDay()] + ") " +
     now.toLocaleTimeString("ja-JP");
-
 }
 
 setInterval(updateClock,1000);
 updateClock();
 
-function getWeatherText(code){
-
-  const map = {
-    0:"☀ 快晴",
-    1:"🌤 晴れ",
-    2:"⛅ 晴れ時々曇り",
-    3:"☁ 曇り",
-    45:"🌫 霧",
-    48:"🌫 濃霧",
-    51:"🌦 小雨",
-    61:"🌧 雨",
-    63:"🌧 強い雨",
-    71:"❄ 雪",
-    80:"🌦 にわか雨",
-    95:"⛈ 雷雨"
-  };
-
-  return map[code] || "天候不明";
-}
-
 function getWeatherIcon(code){
-
-  if(code == 0) return "☀";
-  if(code <= 2) return "🌤";
-  if(code == 3) return "☁";
-  if(code >= 51 && code <= 67) return "🌧";
-  if(code >= 71 && code <= 77) return "❄";
-  if(code >= 80) return "🌦";
-
-  return "？";
+  const c = Number(code);
+  if(c === 0) return "☀"; // 快晴
+  if(c === 1 || c === 2) return "🌤"; // 晴れ / 晴れ時々曇り
+  if(c === 3) return "☁"; // 曇り
+  if(c === 45 || c === 48) return "🌫"; // 霧
+  if((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return "🌧"; // 雨
+  if(c >= 71 && c <= 77) return "❄"; // 雪
+  if(c >= 95) return "⛈"; // 雷雨
+  return "☁";
 }
 
 async function loadWeather(){
-
   const url =
     "https://api.open-meteo.com/v1/forecast?latitude=35.6895&longitude=139.6917&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=8";
-
   const res = await fetch(url);
   const data = await res.json();
 
-let weekWeather = "";
+  let weekWeather = "";
+  const weekNames = ["日","月","火","水","木","金","土"];
 
-const weekNames = [
-  "日","月","火","水","木","金","土"
-];
+  for(let i=0;i<=6;i++){
+    const date = new Date(data.daily.time[i]);
+    const day = date.getDay();
+    let dayColor = "#cccccc";
+    if(day === 0) dayColor = "#ff8080";
+    else if(day === 6) dayColor = "#80aaff";
 
-for(let i=0;i<=6;i++){
-
-  const date = new Date(
-    data.daily.time[i]
-  );
-
-const day = date.getDay();
-
-let dayColor = "#cccccc";
-
-if(day === 0){
-  dayColor = "#ff8080";
-}
-else if(day === 6){
-  dayColor = "#80aaff";
-}
-
-  weekWeather += `
-    <div style="
-      display:inline-block;
-      width:60px;
-      text-align:center;
-      vertical-align:top;
-      margin:0 3px;
-    ">
-
-      <div style="
-        font-size:18px;
-      ">
-        ${date.getMonth()+1}/${date.getDate()}
+    weekWeather += `
+      <div style="display:inline-block;width:52px;text-align:center;vertical-align:top;margin:0 2px;">
+        <div style="font-size:16px;">${date.getMonth()+1}/${date.getDate()}</div>
+        <div style="font-size:14px;color:${dayColor};">(${weekNames[day]})</div>
+        <div style="font-size:30px;margin-top:2px;">${getWeatherIcon(data.daily.weather_code[i])}</div>
+        <div style="font-size:13px;margin-top:2px;color:#ff8a80;">${Math.round(data.daily.temperature_2m_max[i])}℃</div>
+        <div style="font-size:13px;color:#80caff;">${Math.round(data.daily.temperature_2m_min[i])}℃</div>
       </div>
+    `;
+  }
 
-<div style="
-  font-size:16px;
-  color:${dayColor};
-">
-  (${weekNames[day]})
-</div>
-
-<div style="
-  font-size:36px;
-  margin-top:4px;
-">
-  ${getWeatherIcon(
-    data.daily.weather_code[i]
-  )}
-</div>
-
-<div style="
-  font-size:14px;
-  margin-top:2px;
-  color:#ff8a80;
-">
-  ${Math.round(
-    data.daily.temperature_2m_max[i]
-  )}℃
-</div>
-
-<div style="
-  font-size:14px;
-  color:#80caff;
-">
-  ${Math.round(
-    data.daily.temperature_2m_min[i]
-  )}℃
-</div>
-
-    </div>
+  document.getElementById("weather").innerHTML = `
+    <div style="font-size:20px;font-weight:bold;color:#9ca3af;margin-bottom:8px;">週間天気予報</div>
+    <div style="display:flex;justify-content:center;gap:6px;">${weekWeather}</div>
   `;
-
 }
-
-document.getElementById("weather").innerHTML = `
-
-<div style="
-  font-size:24px;
-  font-weight:bold;
-  color:#9ca3af;
-  margin-bottom:15px;
-">
-  週間天気予報
-</div>
-
-<div style="
-  display:flex;
-  justify-content:center;
-  gap:10px;
-">
-  ${weekWeather}
-</div>
-
-`;
-}
-
 
 function escapeRegularDeliveryHtml(value){
   return String(value == null ? "" : value).replace(/[&<>"']/g, function(ch){
@@ -872,9 +956,8 @@ function renderRegularDelivery(regularDelivery){
   if(arguments.length){ latestRegularDelivery = regularDelivery || null; }
   const panel = document.getElementById("regularDeliveryPanel");
 
-  // 定期便は月・水・金の9:00～15:30に表示
   const now = new Date();
-  const day = now.getDay(); // 日=0、月=1、水=3、金=5
+  const day = now.getDay();
   const minutes = now.getHours() * 60 + now.getMinutes();
   const isRegularDeliveryDay = day === 1 || day === 3 || day === 5;
   const isRegularDeliveryTime = minutes >= 9 * 60 && minutes < 15 * 60 + 30;
@@ -884,9 +967,7 @@ function renderRegularDelivery(regularDelivery){
   const sent = regularDelivery && Array.isArray(regularDelivery.sentItems) ? regularDelivery.sentItems : [];
 
   function makeItems(items){
-    if(!items.length){
-      return '<div class="regular-delivery-empty">予定なし</div>';
-    }
+    if(!items.length) return '<div class="regular-delivery-empty">予定なし</div>';
     return items.map(function(item){
       const name = escapeRegularDeliveryHtml(item && item.name);
       const quantity = escapeRegularDeliveryHtml(item && item.quantity);
@@ -900,172 +981,82 @@ function renderRegularDelivery(regularDelivery){
 }
 
 async function loadData(){
-
   const res = await fetch(API_URL);
   const data = await res.json();
-
   renderRegularDelivery(data.regularDelivery);
 
-const now = new Date();
-
-const week = ["日","月","火","水","木","金","土"];
-
-document.getElementById("clock").innerHTML =
-  now.getFullYear() + "年" +
-  (now.getMonth()+1) + "月" +
-  now.getDate() + "日(" +
-  week[now.getDay()] + ") " +
-  now.toLocaleTimeString("ja-JP");
+  const now = new Date();
+  const week = ["日","月","火","水","木","金","土"];
+  document.getElementById("clock").innerHTML =
+    now.getFullYear() + "年" +
+    (now.getMonth()+1) + "月" +
+    now.getDate() + "日(" +
+    week[now.getDay()] + ") " +
+    now.toLocaleTimeString("ja-JP");
 
   let scheduleHtml = "";
-
-data.schedule
-  .slice(0,10)
-  .forEach(item=>{
-
-scheduleHtml += `
-  <div class="schedule-row">
-
-    <div>${
-      item.time === "23:59"
-        ? "未定"
-        : item.time
-    }</div>
-
-<div class="schedule-cell">
-  <div class="schedule-scroll project-scroll">
-    ${item.project}
-  </div>
-</div>
-
-<div class="schedule-cell">
-  <div class="schedule-scroll">
-    ${item.content}
-  </div>
-</div>
-
-<div class="schedule-cell">
-  <div class="schedule-scroll">
-    ${item.vehicle}
-  </div>
-</div>
-
-<div class="schedule-cell driver-cell">
-  <div class="schedule-scroll driver-scroll">
-    ${item.driver || ""}
-  </div>
-</div>
-
-  </div>
-`;
-
-  });
-
-if(scheduleHtml === ""){
-
-  scheduleHtml = `
-    <div style="
-      height:65vh;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      font-size:56px;
-      font-weight:bold;
-      color:#6b7280;
-    ">
-      本日の搬入出予定はありません
-    </div>
-  `;
-
-}
-
-
-document.getElementById("schedule").innerHTML =
-  scheduleHtml;
-
-document
-  .querySelectorAll(".project-scroll, .driver-scroll")
-  .forEach(el => {
-
-    // ドライバー
-if(el.classList.contains("driver-scroll")){
-
-  if(
-    el.textContent.trim().length >= 8
-  ){
-
-    el.innerHTML =
-      el.innerHTML + "　　　" + el.innerHTML;
-
-    el.classList.add("animate");
-  }
-
-}
-    // 案件名
-    else{
-
-      if(
-        el.scrollWidth >
-        el.parentElement.clientWidth
-      ){
-
-        el.innerHTML =
-          el.innerHTML +
-          "　　　" +
-          el.innerHTML;
-
-        el.classList.add("animate");
-      }
-
-    }
-
-  });
-
-let visitorsHtml = "";
-data.visitors
-  .slice(0,8)
-  .forEach(item=>{
-
-    visitorsHtml += `
-      <div class="visitor-row">
-${
-  item.time === "23:59"
-    ? "時間未定"
-    : item.time
-}
-${item.guest}
-(${item.person})
+  data.schedule.slice(0,10).forEach(item=>{
+    scheduleHtml += `
+      <div class="schedule-row">
+        <div>${item.time === "23:59" ? "未定" : item.time}</div>
+        <div class="schedule-cell"><div class="schedule-scroll project-scroll">${item.project}</div></div>
+        <div class="schedule-cell"><div class="schedule-scroll">${item.content}</div></div>
+        <div class="schedule-cell"><div class="schedule-scroll">${item.vehicle}</div></div>
+        <div class="schedule-cell driver-cell"><div class="schedule-scroll driver-scroll">${item.driver || ""}</div></div>
       </div>
     `;
-
   });
 
-if(visitorsHtml === ""){
-  visitorsHtml = `
-    <div class="visitor-row">
-      本日の予定はありません
-    </div>
-  `;
-}
+  if(scheduleHtml === ""){
+    scheduleHtml = '<div style="height:65vh;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:bold;color:#6b7280;">本日の搬入出予定はありません</div>';
+  }
 
-  document.getElementById("visitors").innerHTML =
-    visitorsHtml;
+  document.getElementById("schedule").innerHTML = scheduleHtml;
+
+  document.querySelectorAll(".project-scroll, .driver-scroll").forEach(el => {
+    if(el.classList.contains("driver-scroll")){
+      if(el.textContent.trim().length >= 8){
+        el.innerHTML = el.innerHTML + "　　　" + el.innerHTML;
+        el.classList.add("animate");
+      }
+    } else {
+      if(el.scrollWidth > el.parentElement.clientWidth){
+        el.innerHTML = el.innerHTML + "　　　" + el.innerHTML;
+        el.classList.add("animate");
+      }
+    }
+  });
+
+  let visitorsHtml = "";
+  data.visitors.slice(0,8).forEach(item=>{
+    const displayTime = item.time === "23:59" ? "未定" : item.time;
+    visitorsHtml += `
+      <div class="visitor-card">
+        <div class="visitor-time">${displayTime}</div>
+        <div class="visitor-info">
+          <div class="visitor-guest">${item.guest || ""}</div>
+          <div class="visitor-person">対応：${item.person || "未設定"}</div>
+        </div>
+      </div>
+    `;
+  });
+
+  if(visitorsHtml === ""){
+    visitorsHtml = '<div class="visitor-empty">本日の予定はありません</div>';
+  }
+
+  document.getElementById("visitors").innerHTML = visitorsHtml;
 
   let noticeText = "";
-
   data.notices.forEach(item=>{
-
     noticeText += "　　" + item.text;
-
   });
 
-if(noticeText === ""){
-  noticeText = "連絡事項はありません";
-}
+  if(noticeText === ""){
+    noticeText = "連絡事項はありません";
+  }
 
-  document.getElementById("notice").innerHTML =
-    noticeText;
-
+  document.getElementById("notice").innerHTML = noticeText;
 }
 
 loadData();
