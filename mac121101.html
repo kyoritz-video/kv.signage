@@ -252,9 +252,55 @@ font-family:
   padding-bottom:10px;
 }
 
-.visitor-row{
-  font-size:28px;
-  margin-bottom:12px;
+/* 来客予定カードデザイン（index.html準拠） */
+.visitor-list{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+
+.visitor-card{
+  display:grid;
+  grid-template-columns:75px minmax(0,1fr);
+  align-items:center;
+  gap:9px;
+  padding:10px 12px;
+  background:#202734;
+  border-left:4px solid #16a3a3;
+  border-radius:7px;
+  min-height:50px;
+}
+
+.visitor-time{
+  font-size:20px;
+  font-weight:700;
+  color:#9fd6ff;
+  text-align:center;
+  white-space:nowrap;
+}
+
+.visitor-info{
+  min-width:0;
+  line-height:1.35;
+}
+
+.visitor-guest{
+  font-size:20px;
+  font-weight:700;
+  overflow-wrap:anywhere;
+}
+
+.visitor-person{
+  font-size:15px;
+  color:#c3cbd5;
+  margin-top:3px;
+  overflow-wrap:anywhere;
+}
+
+.visitor-empty{
+  font-size:18px;
+  color:#9ca3af;
+  padding:8px 2px;
 }
 
 #weather{
@@ -353,7 +399,15 @@ font-family:
   }
   .card{padding:30px;}
   .card-title{font-size:54px;}
-  .visitor-row{font-size:40px;}
+  .visitor-card{
+    grid-template-columns:100px minmax(0,1fr);
+    padding:14px 16px;
+    min-height:70px;
+  }
+  .visitor-time{font-size:26px;}
+  .visitor-guest{font-size:26px;}
+  .visitor-person{font-size:20px;}
+  .visitor-empty{font-size:24px;}
   .notice{height:100px;}
   .notice-title{width:300px;font-size:42px;}
   .notice-text{font-size:48px;line-height:100px;}
@@ -394,7 +448,7 @@ font-family:
   color:#374151;
 }
 
-/* 3ステップローテーションカード共通スタイル（完全センタリング調整） */
+/* 3ステップローテーションカード共通スタイル */
 .info-rotation-card{
   min-height:220px;
   padding:20px 24px;
@@ -609,7 +663,7 @@ font-family:
       納品・引取
     </div>
 
-    <div id="visitors">
+    <div id="visitors" class="visitor-list">
     </div>
 
   </div>
@@ -1087,15 +1141,18 @@ async function loadData(){
       data.visitors
         .slice(0,8)
         .forEach(item=>{
+          const displayTime =
+            item.time === "23:59"
+              ? "未定"
+              : item.time;
+
           visitorsHtml += `
-            <div class="visitor-row">
-              ${
-                item.time === "23:59"
-                  ? "時間未定"
-                  : item.time
-              }
-              ${item.guest || ""}
-              (${item.person || ""})
+            <div class="visitor-card">
+              <div class="visitor-time">${displayTime}</div>
+              <div class="visitor-info">
+                <div class="visitor-guest">${item.guest || ""}</div>
+                <div class="visitor-person">対応：${item.person || "未設定"}</div>
+              </div>
             </div>
           `;
         });
@@ -1103,7 +1160,7 @@ async function loadData(){
 
     if(visitorsHtml === ""){
       visitorsHtml = `
-        <div class="visitor-row">
+        <div class="visitor-empty">
           本日の予定はありません
         </div>
       `;
