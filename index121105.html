@@ -685,12 +685,14 @@ sans-serif;
       <div class="info-sub" id="drySub">東京都心の気象データから確認しています</div>
     </div>
 
+    <!-- 雨雲情報パネル（上下の高さバランスを合わせるためのメタ行を追加） -->
     <div class="info-panel rain-panel" id="rainPanel" data-index="1">
       <div class="info-header">
         <div class="info-icon">☔</div>
         <div class="info-title">雨雲情報</div>
         <div class="info-area">東京都心</div>
       </div>
+      <div style="height:30px;margin-bottom:5px;"></div>
       <div class="info-main" id="rainMain">降水予測を取得しています</div>
       <div class="info-sub" id="rainSub">取得中</div>
     </div>
@@ -740,7 +742,6 @@ let currentInfoPanel = 0;
 function rotateInfoPanel(){
   const panels=document.querySelectorAll(".info-panel");
   const dots=document.querySelectorAll(".info-dot");
-  // 非表示になっているパネルを除外してアクティブなものだけをローテーション対象にする
   const activePanels = Array.from(panels).filter(p => p.style.display !== "none");
   if(!activePanels.length) return;
   
@@ -754,13 +755,11 @@ function formatHm(dateValue){
   return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
 }
 
-// 季節の判定：6月〜9月は熱中症、10月〜5月は乾燥
 function isSummerSeason(){
-  const month = new Date().getMonth() + 1; // 1〜12
+  const month = new Date().getMonth() + 1;
   return month >= 6 && month <= 9;
 }
 
-// 熱中症計算用
 function estimateWbgt(tempC,humidity,solarWm2,windKmh){
   const solarKw=Math.max(0,Number(solarWm2)||0)/1000;
   const windMs=Math.max(0,Number(windKmh)||0)/3.6;
@@ -768,6 +767,7 @@ function estimateWbgt(tempC,humidity,solarWm2,windKmh){
   const wbgt=0.735*t+0.0374*rh+0.00292*t*rh+7.619*solarKw-4.557*solarKw*solarKw-0.0572*windMs-4.064;
   return Math.max(-10,Math.min(50,wbgt));
 }
+
 function getHeatLevel(wbgt){
   if(wbgt>=31)return{label:"危険",color:"#c026d3",soft:"#e879f9",pale:"#f5d0fe",background:"linear-gradient(90deg,rgba(192,38,211,.16),rgba(192,38,211,0) 58%)",main:"外出は炎天下を避けてください",sub:"水分・塩分を補給し、屋外作業は十分な休憩を確保してください"};
   if(wbgt>=28)return{label:"厳重警戒",color:"#ef4444",soft:"#f87171",pale:"#fecaca",background:"linear-gradient(90deg,rgba(239,68,68,.15),rgba(239,68,68,0) 58%)",main:"激しい運動や長時間の屋外作業は控えてください",sub:"こまめな水分・塩分補給と休憩を徹底してください"};
@@ -775,18 +775,19 @@ function getHeatLevel(wbgt){
   if(wbgt>=21)return{label:"注意",color:"#facc15",soft:"#fde047",pale:"#fef08a",background:"linear-gradient(90deg,rgba(250,204,21,.12),rgba(250,204,21,0) 58%)",main:"こまめな水分補給を心がけてください",sub:"長時間の作業では定期的に休憩してください"};
   return{label:"ほぼ安全",color:"#22c55e",soft:"#4ade80",pale:"#bbf7d0",background:"linear-gradient(90deg,rgba(34,197,94,.11),rgba(34,197,94,0) 58%)",main:"現在の暑さ指数は低い状態です",sub:"作業中も水分補給を忘れないようにしてください"};
 }
+
 function applyHeatDisplay(wbgt,acquiredTime){
   const level=getHeatLevel(wbgt),panel=document.getElementById("heatPanel"),badge=document.getElementById("heatBadge"),value=document.getElementById("heatIndexValue"),updated=document.getElementById("heatUpdated"),main=document.getElementById("heatMain"),sub=document.getElementById("heatSub");
   panel.style.borderLeftColor=level.color;panel.style.background=level.background;badge.textContent=level.label;badge.style.background=level.color;value.textContent=wbgt.toFixed(1);value.style.color=level.soft;updated.textContent="取得 "+formatHm(acquiredTime);main.textContent=level.main;sub.textContent=level.sub+"（推定値）";
 }
 
-// 乾燥判定用
 function getDryLevel(humidity){
   const h = Number(humidity);
   if(h <= 35) return {label:"乾燥注意", color:"#ef4444", soft:"#f87171", pale:"#fecaca", background:"linear-gradient(90deg,rgba(239,68,68,.15),rgba(239,68,68,0) 58%)", main:"空気が非常に乾燥しています", sub:"火の元に注意し、こまめな水分補給や保湿を心がけてください"};
   if(h <= 50) return {label:"やや乾燥", color:"#fb923c", soft:"#fdba74", pale:"#fed7aa", background:"linear-gradient(90deg,rgba(251,146,60,.14),rgba(251,146,60,0) 58%)", main:"空気が乾燥しています", sub:"インフルエンザ等の感染症対策に換気や加湿を行ってください"};
   return {label:"潤い十分", color:"#22c55e", soft:"#4ade80", pale:"#bbf7d0", background:"linear-gradient(90deg,rgba(34,197,94,.11),rgba(34,197,94,0) 58%)", main:"湿度は適度に保たれています", sub:"快適な湿度環境です"};
 }
+
 function applyDryDisplay(humidity,acquiredTime){
   const level = getDryLevel(humidity);
   const panel = document.getElementById("dryPanel");
@@ -821,7 +822,6 @@ function applyRainDisplay(times,precipitation,acquiredTime){
 
 async function loadOperationalWeather(){
   const summer = isSummerSeason();
-  // 表示するパネルの切り替え
   document.getElementById("heatPanel").style.display = summer ? "block" : "none";
   document.getElementById("dryPanel").style.display = summer ? "none" : "block";
 
@@ -845,165 +845,71 @@ async function loadOperationalWeather(){
   }
 }
 
-
 function updateClock(){
-
   const now = new Date();
-
   const week = ["日","月","火","水","木","金","土"];
-
   document.getElementById("clock").innerHTML =
     now.getFullYear() + "年" +
     (now.getMonth()+1) + "月" +
     now.getDate() + "日(" +
     week[now.getDay()] + ") " +
     now.toLocaleTimeString("ja-JP");
-
 }
 
 setInterval(updateClock,1000);
 updateClock();
 
 function getWeatherText(code){
-
   const map = {
-    0:"☀ 快晴",
-    1:" 晴れ",
-    2:"⛅ 晴れ時々曇り",
-    3:"☁ 曇り",
-    45:" 霧",
-    48:" 濃霧",
-    51:" 小雨",
-    61:" 雨",
-    63:" 強い雨",
-    71:"❄ 雪",
-    80:" にわか雨",
-    95:"⛈ 雷雨"
+    0:"☀ 快晴", 1:" 晴れ", 2:"⛅ 晴れ時々曇り", 3:"☁ 曇り",
+    45:" 霧", 48:" 濃霧", 51:" 小雨", 61:" 雨", 63:" 強い雨",
+    71:"❄ 雪", 80:" にわか雨", 95:"⛈ 雷雨"
   };
-
   return map[code] || "天候不明";
 }
 
 function getWeatherIcon(code){
-
   if(code == 0) return "☀";
   if(code <= 2) return "";
   if(code == 3) return "☁";
   if(code >= 51 && code <= 67) return "";
   if(code >= 71 && code <= 77) return "❄";
   if(code >= 80) return "";
-
   return "？";
 }
 
 async function loadWeather(){
-
   const url =
     "https://api.open-meteo.com/v1/forecast?latitude=35.6895&longitude=139.6917&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=8";
-
   const res = await fetch(url);
   const data = await res.json();
 
-let weekWeather = "";
+  let weekWeather = "";
+  const weekNames = ["日","月","火","水","木","金","土"];
 
-const weekNames = [
-  "日","月","火","水","木","金","土"
-];
+  for(let i=0;i<=6;i++){
+    const date = new Date(data.daily.time[i]);
+    const day = date.getDay();
+    let dayColor = "#cccccc";
+    if(day === 0) dayColor = "#ff8080";
+    else if(day === 6) dayColor = "#80aaff";
 
-for(let i=0;i<=6;i++){
-
-  const date = new Date(
-    data.daily.time[i]
-  );
-
-const day = date.getDay();
-
-let dayColor = "#cccccc";
-
-if(day === 0){
-  dayColor = "#ff8080";
-}
-else if(day === 6){
-  dayColor = "#80aaff";
-}
-
-  weekWeather += `
-    <div style="
-      display:inline-block;
-      width:60px;
-      text-align:center;
-      vertical-align:top;
-      margin:0 3px;
-    ">
-
-      <div style="
-        font-size:18px;
-      ">
-        ${date.getMonth()+1}/${date.getDate()}
+    weekWeather += `
+      <div style="display:inline-block;width:60px;text-align:center;vertical-align:top;margin:0 3px;">
+        <div style="font-size:18px;">${date.getMonth()+1}/${date.getDate()}</div>
+        <div style="font-size:16px;color:${dayColor};">(${weekNames[day]})</div>
+        <div style="font-size:36px;margin-top:4px;">${getWeatherIcon(data.daily.weather_code[i])}</div>
+        <div style="font-size:14px;margin-top:2px;color:#ff8a80;">${Math.round(data.daily.temperature_2m_max[i])}℃</div>
+        <div style="font-size:14px;color:#80caff;">${Math.round(data.daily.temperature_2m_min[i])}℃</div>
       </div>
+    `;
+  }
 
-<div style="
-  font-size:16px;
-  color:${dayColor};
-">
-  (${weekNames[day]})
-</div>
-
-<div style="
-  font-size:36px;
-  margin-top:4px;
-">
-  ${getWeatherIcon(
-    data.daily.weather_code[i]
-  )}
-</div>
-
-<div style="
-  font-size:14px;
-  margin-top:2px;
-  color:#ff8a80;
-">
-  ${Math.round(
-    data.daily.temperature_2m_max[i]
-  )}℃
-</div>
-
-<div style="
-  font-size:14px;
-  color:#80caff;
-">
-  ${Math.round(
-    data.daily.temperature_2m_min[i]
-  )}℃
-</div>
-
-    </div>
+  document.getElementById("weather").innerHTML = `
+    <div style="font-size:24px;font-weight:bold;color:#9ca3af;margin-bottom:15px;">週間天気予報</div>
+    <div style="display:flex;justify-content:center;gap:10px;">${weekWeather}</div>
   `;
-
 }
-
-document.getElementById("weather").innerHTML = `
-
-<div style="
-  font-size:24px;
-  font-weight:bold;
-  color:#9ca3af;
-  margin-bottom:15px;
-">
-  週間天気予報
-</div>
-
-<div style="
-  display:flex;
-  justify-content:center;
-  gap:10px;
-">
-  ${weekWeather}
-</div>
-
-`;
-}
-
 
 function escapeRegularDeliveryHtml(value){
   return String(value == null ? "" : value).replace(/[&<>"']/g, function(ch){
@@ -1016,9 +922,8 @@ function renderRegularDelivery(regularDelivery){
   if(arguments.length){ latestRegularDelivery = regularDelivery || null; }
   const panel = document.getElementById("regularDeliveryPanel");
 
-  // 定期便は月・水・金の9:00～15:30に表示
   const now = new Date();
-  const day = now.getDay(); // 日=0、月=1、水=3、金=5
+  const day = now.getDay();
   const minutes = now.getHours() * 60 + now.getMinutes();
   const isRegularDeliveryDay = day === 1 || day === 3 || day === 5;
   const isRegularDeliveryTime = minutes >= 9 * 60 && minutes < 15 * 60 + 30;
@@ -1028,9 +933,7 @@ function renderRegularDelivery(regularDelivery){
   const sent = regularDelivery && Array.isArray(regularDelivery.sentItems) ? regularDelivery.sentItems : [];
 
   function makeItems(items){
-    if(!items.length){
-      return '<div class="regular-delivery-empty">予定なし</div>';
-    }
+    if(!items.length) return '<div class="regular-delivery-empty">予定なし</div>';
     return items.map(function(item){
       const name = escapeRegularDeliveryHtml(item && item.name);
       const quantity = escapeRegularDeliveryHtml(item && item.quantity);
@@ -1044,137 +947,55 @@ function renderRegularDelivery(regularDelivery){
 }
 
 async function loadData(){
-
   const res = await fetch(API_URL);
   const data = await res.json();
-
   renderRegularDelivery(data.regularDelivery);
 
-const now = new Date();
-
-const week = ["日","月","火","水","木","金","土"];
-
-document.getElementById("clock").innerHTML =
-  now.getFullYear() + "年" +
-  (now.getMonth()+1) + "月" +
-  now.getDate() + "日(" +
-  week[now.getDay()] + ") " +
-  now.toLocaleTimeString("ja-JP");
+  const now = new Date();
+  const week = ["日","月","火","水","木","金","土"];
+  document.getElementById("clock").innerHTML =
+    now.getFullYear() + "年" +
+    (now.getMonth()+1) + "月" +
+    now.getDate() + "日(" +
+    week[now.getDay()] + ") " +
+    now.toLocaleTimeString("ja-JP");
 
   let scheduleHtml = "";
-
-data.schedule
-  .slice(0,10)
-  .forEach(item=>{
-
-scheduleHtml += `
-  <div class="schedule-row">
-
-    <div>${
-      item.time === "23:59"
-        ? "未定"
-        : item.time
-    }</div>
-
-<div class="schedule-cell">
-  <div class="schedule-scroll project-scroll">
-    ${item.project}
-  </div>
-</div>
-
-<div class="schedule-cell">
-  <div class="schedule-scroll">
-    ${item.content}
-  </div>
-</div>
-
-<div class="schedule-cell">
-  <div class="schedule-scroll">
-    ${item.vehicle}
-  </div>
-</div>
-
-<div class="schedule-cell driver-cell">
-  <div class="schedule-scroll driver-scroll">
-    ${item.driver || ""}
-  </div>
-</div>
-
-  </div>
-`;
-
+  data.schedule.slice(0,10).forEach(item=>{
+    scheduleHtml += `
+      <div class="schedule-row">
+        <div>${item.time === "23:59" ? "未定" : item.time}</div>
+        <div class="schedule-cell"><div class="schedule-scroll project-scroll">${item.project}</div></div>
+        <div class="schedule-cell"><div class="schedule-scroll">${item.content}</div></div>
+        <div class="schedule-cell"><div class="schedule-scroll">${item.vehicle}</div></div>
+        <div class="schedule-cell driver-cell"><div class="schedule-scroll driver-scroll">${item.driver || ""}</div></div>
+      </div>
+    `;
   });
 
-if(scheduleHtml === ""){
-
-  scheduleHtml = `
-    <div style="
-      height:65vh;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      font-size:56px;
-      font-weight:bold;
-      color:#6b7280;
-    ">
-      本日の搬入出予定はありません
-    </div>
-  `;
-
-}
-
-
-document.getElementById("schedule").innerHTML =
-  scheduleHtml;
-
-document
-  .querySelectorAll(".project-scroll, .driver-scroll")
-  .forEach(el => {
-
-    // ドライバー
-if(el.classList.contains("driver-scroll")){
-
-  if(
-    el.textContent.trim().length >= 8
-  ){
-
-    el.innerHTML =
-      el.innerHTML + "　　　" + el.innerHTML;
-
-    el.classList.add("animate");
+  if(scheduleHtml === ""){
+    scheduleHtml = '<div style="height:65vh;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:bold;color:#6b7280;">本日の搬入出予定はありません</div>';
   }
 
-}
-    // 案件名
-    else{
+  document.getElementById("schedule").innerHTML = scheduleHtml;
 
-      if(
-        el.scrollWidth >
-        el.parentElement.clientWidth
-      ){
-
-        el.innerHTML =
-          el.innerHTML +
-          "　　　" +
-          el.innerHTML;
-
+  document.querySelectorAll(".project-scroll, .driver-scroll").forEach(el => {
+    if(el.classList.contains("driver-scroll")){
+      if(el.textContent.trim().length >= 8){
+        el.innerHTML = el.innerHTML + "　　　" + el.innerHTML;
         el.classList.add("animate");
       }
-
+    } else {
+      if(el.scrollWidth > el.parentElement.clientWidth){
+        el.innerHTML = el.innerHTML + "　　　" + el.innerHTML;
+        el.classList.add("animate");
+      }
     }
-
   });
 
-let visitorsHtml = "";
-data.visitors
-  .slice(0,8)
-  .forEach(item=>{
-
-    const displayTime =
-      item.time === "23:59"
-        ? "未定"
-        : item.time;
-
+  let visitorsHtml = "";
+  data.visitors.slice(0,8).forEach(item=>{
+    const displayTime = item.time === "23:59" ? "未定" : item.time;
     visitorsHtml += `
       <div class="visitor-card">
         <div class="visitor-time">${displayTime}</div>
@@ -1184,35 +1005,24 @@ data.visitors
         </div>
       </div>
     `;
-
   });
 
-if(visitorsHtml === ""){
-  visitorsHtml = `
-    <div class="visitor-empty">
-      本日の予定はありません
-    </div>
-  `;
-}
+  if(visitorsHtml === ""){
+    visitorsHtml = '<div class="visitor-empty">本日の予定はありません</div>';
+  }
 
-  document.getElementById("visitors").innerHTML =
-    visitorsHtml;
+  document.getElementById("visitors").innerHTML = visitorsHtml;
 
   let noticeText = "";
-
   data.notices.forEach(item=>{
-
     noticeText += "　　" + item.text;
-
   });
 
-if(noticeText === ""){
-  noticeText = "連絡事項はありません";
-}
+  if(noticeText === ""){
+    noticeText = "連絡事項はありません";
+  }
 
-  document.getElementById("notice").innerHTML =
-    noticeText;
-
+  document.getElementById("notice").innerHTML = noticeText;
 }
 
 loadData();
