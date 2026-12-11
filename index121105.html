@@ -513,7 +513,7 @@ sans-serif;
 }
 
 
-/* 3ステップローテーションカード共通スタイル */
+/* 3ステップローテーションカード共通スタイル（完全センタリング調整） */
 .info-rotation-card{
   min-height:190px;
   height:190px;
@@ -530,7 +530,8 @@ sans-serif;
   transition:opacity .6s ease, transform .6s ease;
   flex:1;
   flex-direction:column;
-  justify-content:space-between;
+  justify-content:center; /* 上下中央に完全センタリング */
+  gap:14px; /* 内部要素間の縦の間隔を均等化 */
 }
 .info-panel.active{
   display:flex;
@@ -545,10 +546,10 @@ sans-serif;
 }
 .info-icon{font-size:28px;line-height:1;}
 .info-title{font-size:24px;font-weight:700;}
-.info-main{font-size:21px;font-weight:700;line-height:1.25;margin:4px 0;}
+.info-main{font-size:21px;font-weight:700;line-height:1.25;margin:2px 0;}
 .info-sub{font-size:15px;color:#9ca3af;line-height:1.35;}
 .info-area{margin-left:auto;font-size:15px;color:#9ca3af;white-space:nowrap;}
-.info-dots{display:flex;justify-content:center;gap:8px;margin-top:6px;}
+.info-dots{display:flex;justify-content:center;gap:8px;margin-top:4px;}
 .info-dot{width:9px;height:9px;border-radius:50%;background:#4b5563;}
 .info-dot.active{background:#60a5fa;}
 
@@ -943,7 +944,7 @@ async function loadWeather(){
   }
 
   document.getElementById("weather").innerHTML = `
-    <div style="font-size:20px;font-weight:bold;color:#9ca3af;margin-bottom:10px;">週間天気予報</div>
+    <div style="font-size:20px;font-weight:bold;color:#9ca3af;margin-bottom:8px;">週間天気予報</div>
     <div style="display:flex;justify-content:center;gap:6px;">${weekWeather}</div>
   `;
 }
